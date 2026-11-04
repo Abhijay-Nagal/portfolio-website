@@ -1,7 +1,11 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
+  anchoredLeft,
+  ARTWORK,
   BACKGROUND_CHOICE,
+  DESK_LINE,
   itemHeight,
+  LAYOUT_REF_WIDTH,
   LAYOUTS,
   type Box,
   type Boxes,
@@ -10,6 +14,7 @@ import {
   type Orientation,
   type Placement,
 } from "./layout";
+import { useStage, type StageSize } from "./useStageScale";
 
 /** Gap kept between the arrangement and the right edge of a narrow phone, in design px. */
 const FIT_MARGIN = 16;
@@ -45,7 +50,49 @@ function fitToWidth(boxes: Boxes, width: number, extra: number, o: Orientation):
   }
   return fitted;
 }
-import { useStage } from "./useStageScale";
+
+/**
+ * Wide layouts: show the arrangement exactly as it looked on the screen it was arranged on
+ * (stage width `refWidth`), whatever the shape of this screen.
+ * - Narrower screen: the whole arrangement shrinks together around the middle of the
+ *   stage and towards the desk line, so spacing and overlaps never change and desk objects
+ *   stay on the desk.
+ * - Wider screen: the arrangement stays full size and centred; only objects anchored to the
+ *   window (mug, leaves) stay beside it.
+ * The room (window, wall, shelf) still fills the screen as before.
+ */
+function fitToReference(boxes: Boxes, width: number, extra: number, o: Orientation, refWidth: number): Boxes {
+  const refExtra = refWidth - (width - extra);
+  const cropShift = extra < 0 && ARTWORK[o].narrow === "crop" ? extra / 2 : 0;
+  const k = Math.min(1, width / refWidth);
+  const fitted: Boxes = {};
+  for (const [id, b] of Object.entries(boxes) as [ItemId, Box][]) {
+    const refLeft = anchoredLeft(b, refExtra, o); // where it was on the arranging screen
+    let left: number;
+    let scaled: Partial<Box> = {};
+    if (k === 1) {
+      left = refLeft + (b.anchor === "left" ? 0 : (width - refWidth) / 2);
+    } else {
+      left = width / 2 + (refLeft - refWidth / 2) * k;
+      scaled = {
+        top: DESK_LINE + (b.top - DESK_LINE) * k,
+        width: b.width * k,
+        ...(b.height !== undefined && { height: b.height * k }),
+      };
+    }
+    // Positions are now final stage positions: anchor left, undoing the crop shift.
+    fitted[id] = { ...b, ...scaled, anchor: "left", left: left - cropShift };
+  }
+  return fitted;
+}
+
+/** The positions to draw for a layout on this screen (unchanged while arranging). */
+function displayed(boxes: Boxes, layout: LayoutId, stage: StageSize, arranging: boolean): Boxes {
+  if (arranging) return boxes; // show true positions so dragging edits exactly what is saved
+  if (layout === "phonePortrait") return fitToWidth(boxes, stage.width, stage.extra, stage.orientation);
+  const refWidth = LAYOUT_REF_WIDTH[layout];
+  return refWidth ? fitToReference(boxes, stage.width, stage.extra, stage.orientation, refWidth) : boxes;
+}
 
 type LayoutState = {
   /** Positions for the layout currently showing (desktop, phone sideways or upright). */
@@ -63,15 +110,15 @@ const LayoutContext = createContext<LayoutState | null>(null);
 
 /** Live object positions. Normally fixed; arrange mode (dev only) edits them in place. */
 export function LayoutProvider({ children }: { children: ReactNode }) {
-  const { layout, width, extra, orientation } = useStage();
+  const stage = useStage();
+  const { layout } = stage;
   const [all, setAll] = useState<Record<LayoutId, Boxes>>(LAYOUTS);
   const [backgrounds, setBackgrounds] = useState(BACKGROUND_CHOICE);
   const [arranging, setArranging] = useState(false);
 
   const value = useMemo<LayoutState>(
     () => ({
-      // While arranging, show true positions so dragging edits exactly what is saved.
-      boxes: layout === "phonePortrait" && !arranging ? fitToWidth(all[layout], width, extra, orientation) : all[layout],
+      boxes: displayed(all[layout], layout, stage, arranging),
       background: backgrounds[layout],
       setBackground: (file) => setBackgrounds((prev) => ({ ...prev, [layout]: file })),
       arranging,
@@ -86,7 +133,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         setBackgrounds(BACKGROUND_CHOICE);
       },
     }),
-    [all, backgrounds, arranging, layout, width, extra, orientation],
+    [all, backgrounds, arranging, layout, stage],
   );
 
   return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>;

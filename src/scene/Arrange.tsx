@@ -149,7 +149,7 @@ export function ArrangePanel({
   onSelect: (id: Selection | null) => void;
 }) {
   const { boxes, background, setBackground, arranging, setArranging, move, reset } = useLayout();
-  const { layout, orientation } = useStage();
+  const { layout, orientation, width: stageWidth } = useStage();
   const backgroundOptions = BACKGROUNDS[orientation];
   const [status, setStatus] = useState("");
   // On a phone the panel covers part of the room: it can sit at the top or bottom, and it
@@ -212,6 +212,8 @@ export function ArrangePanel({
       }),
     );
     placements.background = background;
+    // The screen it was arranged on, so other screen shapes can show the same picture.
+    if (layout !== "phonePortrait") placements.refWidth = Math.round(stageWidth);
     setStatus("Saving…");
     try {
       const res = await fetch("/__save-layout", { method: "POST", body: JSON.stringify({ [layout]: placements }) });

@@ -304,7 +304,27 @@ export function itemHeight(id: ItemId, box: Pick<Box, "width" | "height" | "stic
 }
 
 export type Boxes = Partial<Record<ItemId, Box>>;
-type Saved = Partial<Record<LayoutId, Partial<Record<ItemId, Placement>> & { background?: string }>>;
+type Saved = Partial<
+  Record<LayoutId, Partial<Record<ItemId, Placement>> & { background?: string; refWidth?: number }>
+>;
+
+/**
+ * Stage width (design px) each wide layout was arranged at. Screens of another shape show
+ * that same picture: narrower ones shrink the whole arrangement, wider ones centre it (see
+ * fitToReference in LayoutContext.tsx). Arrange mode records it on every save; these are
+ * estimates from the owner's arrangements until a save records the exact value.
+ */
+const REF_WIDTH: Partial<Record<LayoutId, number>> = {
+  desktop: 1980,
+  phoneLandscape: 2430,
+};
+
+export const LAYOUT_REF_WIDTH = Object.fromEntries(
+  LAYOUT_IDS.map((l) => [l, (saved as Saved)[l]?.refWidth ?? REF_WIDTH[l]]),
+) as Record<LayoutId, number | undefined>;
+
+/** Height of the desk top in the wide room (design px): the arrangement shrinks towards it. */
+export const DESK_LINE = 840;
 
 /** Defaults with any positions saved from arrange mode applied on top. */
 export const LAYOUTS = Object.fromEntries(
