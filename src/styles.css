@@ -1,0 +1,558 @@
+:root {
+  --letterbox: #1c120d;
+  --ink: #2e1a10;
+  --note-bg: #fff6e6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--letterbox);
+  overflow: hidden;
+  overscroll-behavior: none; /* no pull-to-refresh or rubber-banding on phones */
+}
+
+.viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  /* Phones: the visible height, excluding the browser's address and tool bars. */
+  height: 100dvh;
+}
+
+/* Stage is sized in design pixels and scaled from its centre to fill the viewport. */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: hidden;
+  transform-origin: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* no "save image" menu on long-press */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sticker {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.scenery {
+  object-fit: cover;
+  object-position: left bottom;
+}
+
+.bg-slice {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+}
+
+.bg-slice img {
+  position: absolute;
+  top: 0;
+  max-width: none;
+}
+
+/* ---------- Interactive objects ---------- */
+
+.hotspot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation; /* taps respond instantly; no double-tap zoom */
+  transition: translate 0.25s ease, filter 0.25s ease;
+}
+
+.hotspot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.hotspot:focus-visible {
+  outline: 3px solid rgba(255, 236, 200, 0.9);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.wall-name {
+  position: absolute;
+  margin: 0;
+  text-align: center;
+  font-family: "Libre Caslon Text", Georgia, serif;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap; /* font size is set from the box width, see nameFontSize */
+  color: var(--ink);
+  /* Painted-on look: a hint of light from the window catching the letters. */
+  text-shadow: 0 1px 0 rgba(255, 220, 180, 0.35), 0 2px 6px rgba(60, 25, 5, 0.18);
+}
+
+/* Phones held upright: first and last name on two lines. */
+.wall-name-stacked {
+  line-height: 1.1;
+}
+
+.wall-name span {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1), color 0.35s ease;
+}
+
+.wall-name span:hover {
+  transform: translateY(-7px) rotate(-3deg);
+  color: #6b3418;
+  transition-duration: 0.12s;
+}
+
+.clock {
+  transform-origin: 50% 2%; /* hangs from a nail at the top */
+}
+
+/* ---------- Calendar ---------- */
+
+.calendar {
+  transform-origin: 50% 4%; /* hangs from its brass pin */
+  filter: drop-shadow(3px 6px 6px rgba(50, 20, 5, 0.25));
+}
+
+/* Positions are fractions of the cleaned sticker (1082×1017): the month sits between the
+   two cream rules in the header, the date and weekday on the paper page. */
+.calendar-month,
+.calendar-day,
+.calendar-weekday {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  line-height: 1;
+  font-family: "Libre Caslon Text", Georgia, serif;
+  font-weight: 700;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.calendar-month {
+  top: 22.4%;
+  color: #f6e3c3;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* A strip of header brown behind the month, so the two cream rules stop at the word
+   and frame it instead of striking through it. */
+.calendar-month span {
+  padding: 0.15em 0.45em;
+  background: rgb(93, 36, 9);
+}
+
+.calendar-day {
+  top: 56%;
+  color: var(--ink);
+}
+
+.calendar-weekday {
+  top: 80%;
+  color: #7a4a26;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.clock img {
+  filter: drop-shadow(4px 8px 10px rgba(50, 20, 5, 0.35));
+}
+
+.clock-hands {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+.pinboard {
+  cursor: default;
+  filter: drop-shadow(6px 12px 14px rgba(50, 20, 5, 0.4));
+}
+
+.shelf {
+  height: 100%;
+}
+
+/* Desk items rest on the wood: tight contact shadow underneath. */
+.desk-object {
+  transform-origin: 50% 100%;
+  filter: drop-shadow(-6px 6px 6px rgba(40, 15, 0, 0.45));
+}
+
+.mug:hover {
+  filter: drop-shadow(0 0 10px rgba(255, 214, 150, 0.6)) brightness(1.06);
+}
+
+.calendar:hover,
+.clock:hover {
+  translate: 0 -3px;
+  filter: drop-shadow(-6px 10px 9px rgba(40, 15, 0, 0.4)) brightness(1.04);
+}
+
+.window {
+  border-radius: 2px;
+  transition: background 0.8s ease;
+}
+
+.window:hover {
+  background: radial-gradient(ellipse at 40% 60%, rgba(255, 210, 150, 0.1), transparent 70%);
+}
+
+.window-open {
+  background: radial-gradient(ellipse at 40% 60%, rgba(255, 200, 130, 0.18), transparent 75%);
+}
+
+/* ---------- Vine ---------- */
+
+.vine {
+  position: absolute;
+  filter: drop-shadow(8px 10px 10px rgba(40, 25, 5, 0.3));
+}
+
+.vine-band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.vine-band img {
+  position: absolute;
+  left: 0;
+  max-width: none;
+}
+
+.vine-button {
+  position: absolute;
+  inset: 0 25% 0 15%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* ---------- Mug steam ---------- */
+
+/* Rises from the coffee surface: the opening is centred ~58% across and ~10px below the
+   top of the mug, so the wisps fade in there, inside the rim. */
+.steam {
+  position: absolute;
+  left: calc(59% - 32px);
+  top: -82px;
+  width: 64px;
+  height: 90px;
+  pointer-events: none;
+  opacity: 0.35;
+  transition: opacity 0.6s ease;
+}
+
+.steam-strong {
+  opacity: 0.9;
+}
+
+.wisp {
+  fill: none;
+  stroke: rgba(255, 248, 236, 0.75);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  filter: blur(1.6px);
+  animation: rise 2.7s ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(6px) scaleX(0.8); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-14px) scaleX(1.3); }
+}
+
+/* ---------- Notes ---------- */
+
+.note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  translate: -50% 6px;
+  padding: 0.45em 0.8em;
+  border-radius: 0.65em;
+  background: var(--note-bg);
+  color: var(--ink);
+  /* Notes live inside the scaled room; undo the scale so they always read at ~15px on
+     screen, even when a phone shrinks the room to 40%. */
+  font: 600 max(15px, calc(15px / var(--stage-scale, 1))) / 1.2 Georgia, serif;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(40, 15, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+
+.note-visible {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* While a note is showing, lift its object above everything else (e.g. the pinboard). */
+.hotspot:has(> .note-visible) {
+  z-index: 50;
+}
+
+/* Objects near the right edge: notes grow leftwards so they never run off-screen. */
+.clock .note,
+.calendar .note,
+.shelf .note {
+  left: auto;
+  right: 0;
+  bottom: auto;
+  top: calc(100% + 10px);
+  translate: 0 -6px;
+}
+
+.clock .note-visible,
+.calendar .note-visible,
+.shelf .note-visible {
+  translate: 0 0;
+}
+
+.shelf .note {
+  bottom: auto;
+  top: 40%;
+}
+
+/* ---------- Lighting ---------- */
+
+/* Golden-hour light pouring in from the window, plus a soft vignette. */
+.light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 900px 850px at 8% 45%, rgba(255, 170, 90, 0.28), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(30, 10, 0, 0.35) 100%);
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- Sound toggle ---------- */
+
+.sound-toggle {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 44px; /* comfortable thumb target */
+  height: 44px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(30, 15, 8, 0.55);
+  color: #fbe9d2;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease;
+}
+
+.sound-toggle:hover {
+  background: rgba(30, 15, 8, 0.8);
+}
+
+.sound-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wisp {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+/* ---------- Sound lab (/?sounds) ---------- */
+
+.sound-lab {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 48px 16px;
+  color: #fbe9d2;
+  font: 16px/1.5 Georgia, serif;
+  height: 100%;
+  overflow: auto;
+}
+
+.sound-lab ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.sound-lab li {
+  display: flex;
+  gap: 8px;
+}
+
+.sound-lab button {
+  flex: 1;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #f3dcbc;
+  color: #2e1a10;
+  font: 600 16px Georgia, serif;
+  cursor: pointer;
+}
+
+.sound-lab button.secondary {
+  flex: 0 0 64px;
+  background: #8a5a3a;
+  color: #fbe9d2;
+}
+
+.sound-lab a {
+  color: #f3dcbc;
+}
+
+/* ---------- Arrange mode (dev only) ---------- */
+
+.arrange-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(20, 10, 5, 0.12);
+}
+
+.arrange-box {
+  position: absolute;
+  border: 2px dashed rgba(255, 245, 225, 0.85);
+  border-radius: 4px;
+  cursor: move;
+  touch-action: none;
+}
+
+.arrange-box:hover {
+  background: rgba(255, 240, 210, 0.08);
+}
+
+.arrange-selected {
+  border-style: solid;
+  border-color: #ffd27a;
+  background: rgba(255, 210, 122, 0.1);
+}
+
+.arrange-label {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(30, 15, 8, 0.8);
+  color: #fbe9d2;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.arrange-handle {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd27a;
+  border: 2px solid #3a1f10;
+  cursor: nwse-resize;
+}
+
+.arrange-toggle,
+.arrange-panel {
+  position: fixed;
+  left: calc(16px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  font: 14px/1.4 system-ui, sans-serif;
+  color: #fbe9d2;
+}
+
+.arrange-toggle {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(30, 15, 8, 0.55);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+/* Bottom centre: over the empty desk, clear of the mug and vine being arranged. */
+.arrange-panel {
+  left: 50%;
+  translate: -50% 0;
+  width: min(380px, calc(100vw - 32px));
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(30, 15, 8, 0.88);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+}
+
+.arrange-panel p {
+  margin: 6px 0;
+  opacity: 0.85;
+}
+
+.arrange-chips,
+.arrange-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.arrange-panel button {
+  padding: 6px 10px;
+  border: 1px solid rgba(251, 233, 210, 0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.arrange-panel button[aria-pressed="true"],
+.arrange-panel button.primary {
+  background: #ffd27a;
+  border-color: #ffd27a;
+  color: #2e1a10;
+  font-weight: 600;
+}
+
+.arrange-readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.arrange-status {
+  font-weight: 600;
+}
