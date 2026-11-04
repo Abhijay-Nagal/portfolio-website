@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { play } from "../audio/sound";
 import { Hotspot } from "./Hotspot";
+import { sticker } from "./layout";
 import { useBox } from "./LayoutContext";
+import { useStage } from "./useStageScale";
 
 // A warm glow that swells and fades; the mug itself stays put on its coaster.
 const GLOW = {
@@ -18,6 +20,8 @@ export function Mug() {
   const box = useBox("mug");
   const [hovered, setHovered] = useState(false);
   const [sipping, setSipping] = useState(false);
+  const { orientation } = useStage();
+  if (!box) return null;
 
   return (
     <Hotspot
@@ -32,7 +36,7 @@ export function Mug() {
         window.setTimeout(() => setSipping(false), 2600);
       }}
     >
-      <img src="/scene/coffee_mug.webp" alt="" draggable={false} />
+      <img src={sticker(orientation, "coffee_mug")} alt="" draggable={false} />
       {/* Drawn over the mug so it can start at the coffee surface inside the rim. */}
       <Steam strong={hovered || sipping} />
     </Hotspot>

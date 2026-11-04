@@ -1,16 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { play, warmUp } from "../audio/sound";
 import { Background } from "./Background";
 import { Calendar } from "./Calendar";
 import { Clock, useNote } from "./Clock";
 import { Hotspot, Note, place } from "./Hotspot";
-import { ArrangeOverlay, ArrangePanel } from "./Arrange";
-import { FIXED, nameFontSize, STAGE, type Box, type ItemId } from "./layout";
+import { ArrangeOverlay, ArrangePanel, type Selection } from "./Arrange";
+import {
+  backgroundOption,
+  FIXED,
+  nameFontSize,
+  PINBOARD_FRAME,
+  sticker,
+  type Box,
+  type Orientation,
+} from "./layout";
 import { LayoutProvider, useLayout } from "./LayoutContext";
 import { Mug } from "./Mug";
 import { SoundToggle } from "./SoundToggle";
 import { StageContext, useStage, useStageSize } from "./useStageScale";
-import { Vine } from "./Vine";
+import { Vine, VINE_PUSH } from "./Vine";
 
 const PRESS = {
   keyframes: [{ transform: "scale(1)" }, { transform: "scale(0.992)" }, { transform: "scale(1)" }],
@@ -42,11 +50,15 @@ export function Scene() {
 }
 
 function Room() {
-  const { orientation, scale, width, extra } = useStage();
-  const { boxes, arranging } = useLayout();
-  const [selected, setSelected] = useState<ItemId | null>(null);
+  const stage = useStage();
+  const { orientation, scale, width, height } = stage;
+  const { boxes, background, arranging, setArranging } = useLayout();
+  const [selected, setSelected] = useState<Selection | null>(null);
+  const onSecretTap = useSecretTaps(() => import.meta.env.DEV && setArranging(true));
   const fixed = FIXED[orientation];
-  const stacked = orientation === "portrait";
+  const option = backgroundOption(orientation, background);
+  const windowBox = option.window ?? fixed.window;
+  const sceneryBox = option.scenery ?? fixed.scenery;
 
   useEffect(() => {
     // Browsers only allow audio after a gesture; prepare it on the first one.
@@ -60,38 +72,43 @@ function Room() {
         className="stage"
         style={{
           width,
-          height: STAGE.height,
+          height,
           transform: `translate(-50%, -50%) scale(${scale})`,
           ["--stage-scale" as string]: scale,
         }}
       >
-        <img src="/scene/scenery.webp" alt="" draggable={false} className="sticker scenery" style={place(fixed.scenery, extra)} />
+        {sceneryBox && (
+          <img src="/scene/scenery.webp" alt="" draggable={false} className="sticker scenery" style={place(sceneryBox, stage)} />
+        )}
+        {/* Leaves hanging outside the window sit between the sky and the room. */}
+        <Vine layer="outside" />
         <Background />
 
-        <Window box={fixed.window} />
-        <h1
-          className={`wall-name${stacked ? " wall-name-stacked" : ""}`}
-          style={{ ...place(boxes.name, extra), fontSize: nameFontSize(boxes.name.width, orientation) }}
-          aria-label={NAME}
-        >
-          {[...NAME].map((ch, i) =>
-            ch === " " ? (
-              // On phones held upright the name sits on two lines.
-              stacked ? <br key={i} /> : <span key={i} aria-hidden>{" "}</span>
-            ) : (
-              <span key={i} aria-hidden>
-                {ch}
+        {windowBox && <Window box={windowBox} />}
+        {boxes.name && (
+          <h1 className="wall-name" style={{ ...place(boxes.name, stage), fontSize: nameFontSize(boxes.name.width) }} aria-label={NAME}>
+            {[...NAME].map((ch, i) => (
+              // A plain space would collapse inside an inline-block letter.
+              <span key={i} aria-hidden onClick={ch === "A" ? onSecretTap : undefined}>
+                {ch === " " ? "\u00a0" : ch}
               </span>
-            ),
-          )}
-        </h1>
+            ))}
+          </h1>
+        )}
         <Clock />
         <Calendar />
-        <Hotspot box={boxes.pinboard} label="Pinboard" className="pinboard" animation={PRESS} onActivate={() => play("cork")}>
-          <img src="/scene/pinboard.webp" alt="" draggable={false} />
-        </Hotspot>
-        <Shelf box={fixed.shelf} />
-        <Vine />
+        {boxes.bookshelf && (
+          <Shelf box={boxes.bookshelf} className="bookshelf">
+            <img src={sticker(orientation, "bookshelf")} alt="" draggable={false} />
+          </Shelf>
+        )}
+        {boxes.pinboard && (
+          <Hotspot box={boxes.pinboard} label="Pinboard" className="pinboard" animation={PRESS} onActivate={() => play("cork")}>
+            <PinboardArt box={boxes.pinboard} orientation={orientation} />
+          </Hotspot>
+        )}
+        {fixed.shelf && <Shelf box={fixed.shelf} className="shelf" />}
+        <Vine layer="inside" />
         <Mug />
 
         <div className="light" aria-hidden />
@@ -103,24 +120,75 @@ function Room() {
   );
 }
 
-/** Click the window to hear the birds outside; each click plays the next recording. */
-function Window({ box }: { box: Box }) {
-  return <Hotspot box={box} label="Listen to the birds outside" className="window" onActivate={() => play("birds")} />;
+/**
+ * The pinboard sticker. At its own proportions it is a plain image. When a layout gives it
+ * its own height, it is drawn as nine pieces (CSS border-image): the corners stay as
+ * painted, the frame stretches only along its length, and the cork fills the middle, so the
+ * wood stays the same thickness all round at any shape.
+ */
+function PinboardArt({ box, orientation }: { box: Box; orientation: Orientation }) {
+  const src = sticker(orientation, "pinboard");
+  if (box.height === undefined) return <img src={src} alt="" draggable={false} />;
+  const { slice, width } = PINBOARD_FRAME[orientation];
+  const frame = (slice * box.width) / width; // same thickness as the unstretched board
+  return (
+    <span
+      className="pinboard-art"
+      style={{ borderWidth: frame, borderImage: `url(${src}) ${slice} fill / ${frame}px stretch` }}
+    />
+  );
 }
 
-function Shelf({ box }: { box: Box }) {
+/** Taps needed on the "A" of the name to open arrange mode (dev server only). */
+const SECRET_TAPS = 7;
+/** Longest pause between taps before the count starts over, in ms. */
+const SECRET_TAP_GAP = 1500;
+
+/** Returns a tap handler that calls `onUnlock` after SECRET_TAPS quick taps in a row. */
+function useSecretTaps(onUnlock: () => void) {
+  const taps = useRef({ count: 0, last: 0 });
+  return () => {
+    const now = performance.now();
+    const t = taps.current;
+    t.count = now - t.last > SECRET_TAP_GAP ? 1 : t.count + 1;
+    t.last = now;
+    if (t.count >= SECRET_TAPS) {
+      t.count = 0;
+      onUnlock();
+    }
+  };
+}
+
+/** Click the window to hear the birds outside; each click plays the next recording. */
+function Window({ box }: { box: Box }) {
+  return (
+    <Hotspot
+      box={box}
+      label="Listen to the birds outside"
+      className="window"
+      onActivate={() => {
+        play("birds");
+        window.dispatchEvent(new Event(VINE_PUSH));
+      }}
+    />
+  );
+}
+
+/** The bookshelf: built into the wide room's artwork, or a sticker on the upright phone's wall. */
+function Shelf({ box, className, children }: { box: Box; className: string; children?: ReactNode }) {
   const [noteVisible, showNote] = useNote();
   return (
     <Hotspot
       box={box}
       label="Bookshelf"
-      className="shelf"
+      className={className}
       animation={SHUDDER}
       onActivate={() => {
         play("knock");
         showNote();
       }}
     >
+      {children}
       <Note text="Books coming soon" visible={noteVisible} />
     </Hotspot>
   );

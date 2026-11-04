@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { anchoredLeft, type Box } from "./layout";
-import { useStage } from "./useStageScale";
+import { useStage, type StageSize } from "./useStageScale";
 
-export function place(box: Box, extra: number): CSSProperties {
-  return { left: anchoredLeft(box, extra), top: box.top, width: box.width, height: box.height };
+export function place(box: Box, stage: Pick<StageSize, "extra" | "orientation">): CSSProperties {
+  return { left: anchoredLeft(box, stage.extra, stage.orientation), top: box.top, width: box.width, height: box.height };
 }
 
 type Props = {
@@ -20,7 +20,7 @@ type Props = {
 
 /** A clickable object in the room: a real <button>, so it works with keyboard and screen readers. */
 export function Hotspot({ box, label, onActivate, animation, className, pressed, onHoverChange, children }: Props) {
-  const { extra } = useStage();
+  const stage = useStage();
   const ref = useRef<HTMLButtonElement>(null);
 
   const activate = () => {
@@ -35,7 +35,7 @@ export function Hotspot({ box, label, onActivate, animation, className, pressed,
       ref={ref}
       type="button"
       className={["hotspot", className].filter(Boolean).join(" ")}
-      style={place(box, extra)}
+      style={place(box, stage)}
       aria-label={label}
       aria-pressed={pressed}
       onClick={activate}

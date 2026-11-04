@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { play } from "../audio/sound";
 import { Hotspot, Note } from "./Hotspot";
+import { sticker } from "./layout";
 import { useBox } from "./LayoutContext";
+import { useStage } from "./useStageScale";
 
 const SWING = {
   keyframes: [
@@ -17,11 +19,14 @@ const SWING = {
 export function Clock() {
   const now = useNow();
   const box = useBox("clock");
+  const { orientation } = useStage();
   const [noteVisible, showNote] = useNote();
   const seconds = now.getSeconds();
   const minutes = now.getMinutes() + seconds / 60;
   const hours = (now.getHours() % 12) + minutes / 60;
   const time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  if (!box) return null; // not part of this layout (phones held upright)
 
   return (
     <Hotspot
@@ -34,7 +39,7 @@ export function Clock() {
         showNote();
       }}
     >
-      <img src="/scene/clock.webp" alt="" draggable={false} />
+      <img src={sticker(orientation, "clock")} alt="" draggable={false} />
       <svg className="clock-hands" viewBox="-100 -100 200 200" aria-hidden>
         <Hand angle={hours * 30} length={44} width={5.5} tail={10} color="#2b1a12" />
         <Hand angle={minutes * 6} length={66} width={3.8} tail={12} color="#2b1a12" />

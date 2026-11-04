@@ -1,4 +1,4 @@
-# Abhijay Nagal: Portfolio
+﻿# Abhijay Nagal: Portfolio
 
 An interactive portfolio set in a cosy room at golden hour. Visitors land on a desk scene:
 my name on the wall, a live clock and calendar, a corkboard whose pinned cards will be the
@@ -34,43 +34,55 @@ Dev-only pages and tools:
 everything live or interactive is code layered on top (React + TypeScript + Vite, no UI
 libraries, plain CSS).
 
-### Images: `assets/layers/` → `public/scene/`
+### Images: `assets/` â†’ `public/scene/`
 
-`assets/layers/` holds the original stickers. **Never reference these from the site.** Run
+`assets/layers/` holds the original stickers for wide screens and `assets/phone-assets/`
+the set for phones held upright. **Never reference these from the site.** Run
 `npm run clean-stickers` (`scripts/clean_stickers.py`) to produce the web versions in
-`public/scene/` as WebP. The script:
+`public/scene/` and `public/scene/phone/` as WebP. The script:
 
 - removes the fake checkerboard/white backgrounds ChatGPT bakes into "transparent" PNGs;
-- cuts out the window glass in `background.png` (it arrives painted black or white) so
-  `scenery.png` shows through;
+- cuts out the window glass in the backgrounds (it arrives painted black, white, or as a
+  fake grey checkerboard) so `scenery.png` shows through;
+- crops the phone bookshelf and pinboard, which arrive on a solid black backdrop;
 - turns the calendar's baked-in grey shadow into a real translucent shadow;
 - crops each sticker to its contents and downsizes it (`MAX_WIDTH`) to save mobile data.
 
 After re-processing, a sticker's **cropped** size may change. The script prints it, and the
-height ÷ width ratio must match `ASPECT` in `src/scene/layout.ts`.
+height Ã· width ratio must match `ASPECT` in `src/scene/layout.ts`.
 
-### Stage, layout and phones
+### Stage, layouts and phones
 
-All positions are in **design pixels** on the 1672×941 background. The stage always fills
-the screen height and is scaled to fit (`src/scene/useStageScale.ts`).
+All positions are in **design pixels** on the background artwork: 1672Ã—941 for wide
+screens, 941Ã—1672 for phones held upright. The stage always fills the screen height and is
+scaled to fit (`src/scene/useStageScale.ts`).
 
-- The room is drawn from three columns of the background (`FRAMES` in `layout.ts`): the
+- The room is drawn from three columns of the background (`ARTWORK` in `layout.ts`): the
   window side, a plain middle (wall + desk) that stretches or squeezes, and the shelf side
   (`src/scene/Background.tsx`). So the room fills any screen width without distortion.
 - Each object has an **anchor** (`left` / `center` / `right`) so it moves with the part of
   the room it belongs to as the middle stretches.
-- There are **two compositions**: `landscape` (desktop, tablet, sideways phone) and
-  `portrait` (upright phone: a narrow slice of the room, name on two lines, objects
-  re-arranged). Each has its own positions in `DEFAULTS` and its own `FIXED` regions
-  (scenery, window and shelf click areas).
+- There are **three layouts**, each with its own positions in `DEFAULTS`:
+  - `desktop`: computers, tablets held sideways.
+  - `phoneLandscape`: phones held sideways (same artwork, own positions).
+  - `phonePortrait`: phones held upright, with their own artwork: a window strip, a wall
+    bookshelf, the name, the pinboard and the mug. The clock and calendar are left out.
+- Wide screens can use one of two backgrounds (`BACKGROUNDS`): the original, or one with a
+  bigger window.
 
 ### Placing objects (Arrange mode)
 
-1. Run the dev server and click **Arrange**. To edit the phone layout, make the window
-   taller than it is wide (the panel title says which layout you are editing).
+1. Run the dev server and tap the **"A" of the name 7 times** quickly to open Arrange mode. The panel title says which layout you are
+   editing. To arrange on a real phone, run `npm run dev -- --host` and open the "Network"
+   URL on a phone on the same Wi-Fi.
 2. Drag, resize with the corner dot, nudge with arrow keys (Shift = 10px).
-3. **Save positions** writes both layouts to `src/scene/layout.saved.json` through a small
-   endpoint in `vite.config.ts`. Saved values override `DEFAULTS`.
+   - **Background** (wide layouts): switch between Background 1 and 2.
+   - **Leaves**: hang them **outside the window** (seen through the glass) or **inside the room**,
+     pick which vine (Leaves 1 old/new, 2 or 3), and set the **wind speed** and **wind strength**.
+   - On a phone, **Move panel up/down** or **Hide panel** to see what is underneath.
+3. **Save positions** writes the layout being shown to `src/scene/layout.saved.json`
+   through a small endpoint in `vite.config.ts`, merged with what other devices saved.
+   Saved values override `DEFAULTS`.
 4. To make them permanent, copy them into `DEFAULTS` in `layout.ts` and reset
    `layout.saved.json` to `{}`.
 
@@ -82,9 +94,9 @@ the screen height and is scaled to fit (`src/scene/useStageScale.ts`).
 | Clock | swings on its nail + chime + greeting note | hands follow the visitor's local time |
 | Calendar | swings on its pin + paper swish + full-date note | shows today's month, date and weekday; updates at midnight |
 | Window | plays the next bird recording (cycles) | |
-| Vine (leaves) | ripple travels down the vine + rustle | sways continuously in a breeze from the window; hover does nothing |
+| Vine (leaves) | ripple travels down the vine (silent) | sways continuously in a breeze from the window; hover does nothing; when hung outside, a window click pushes it |
 | Pinboard | cork tap | future home of the section cards |
-| Bookshelf | wooden knock + "Books coming soon" | future books that open into a reader |
+| Bookshelf | wooden knock + "Books coming soon" | part of the room on wide screens, a wall shelf on upright phones; future books that open into a reader |
 | Name | letters hop on hover | |
 
 A mute button sits bottom-right (remembered per visitor). Notes always render at ~15px on
@@ -105,8 +117,8 @@ screen and slide back inside the screen edges on narrow phones.
 ## Project layout
 
 ```
-assets/            original stickers (layers/) and sound recordings, never served directly
-public/scene/      processed WebP stickers (generated by clean-stickers)
+assets/            original stickers (layers/, phone-assets/) and sound recordings, never served directly
+public/scene/      processed WebP stickers (generated by clean-stickers); phone/ for upright phones
 public/sounds/     sound files served to the site
 scripts/           clean_stickers.py
 src/main.tsx       entry; /?sounds shows the sound lab

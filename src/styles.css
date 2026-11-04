@@ -102,11 +102,6 @@ body,
   text-shadow: 0 1px 0 rgba(255, 220, 180, 0.35), 0 2px 6px rgba(60, 25, 5, 0.18);
 }
 
-/* Phones held upright: first and last name on two lines. */
-.wall-name-stacked {
-  line-height: 1.1;
-}
-
 .wall-name span {
   display: inline-block;
   transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1), color 0.35s ease;
@@ -195,6 +190,21 @@ body,
   height: 100%;
 }
 
+/* Pinboard at its own width and height (phones): nine-piece frame, see PinboardArt. */
+.pinboard-art {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-style: solid;
+  border-color: transparent;
+}
+
+/* Phones held upright: the bookshelf is a sticker hanging on the wall. */
+.bookshelf {
+  filter: drop-shadow(6px 12px 14px rgba(50, 20, 5, 0.4));
+}
+
 /* Desk items rest on the wood: tight contact shadow underneath. */
 .desk-object {
   transform-origin: 50% 100%;
@@ -236,6 +246,8 @@ body,
   left: 0;
   width: 100%;
   overflow: hidden;
+  /* Skewed from its top edge, so each band's top stays where the band above ends. */
+  transform-origin: 0 0;
   will-change: transform;
   pointer-events: none;
 }
@@ -342,6 +354,12 @@ body,
   top: 40%;
 }
 
+/* The wall bookshelf is at the very top of the screen: show its note on the shelf itself. */
+.bookshelf .note {
+  bottom: auto;
+  top: 42%;
+}
+
 /* ---------- Lighting ---------- */
 
 /* Golden-hour light pouring in from the window, plus a soft vignette. */
@@ -445,9 +463,11 @@ body,
   background: rgba(20, 10, 5, 0.12);
 }
 
+/* Outlines live inside the scaled stage, so sizes are divided by the stage scale to stay
+   the same on screen (and big enough for a finger on a phone). */
 .arrange-box {
   position: absolute;
-  border: 2px dashed rgba(255, 245, 225, 0.85);
+  border: calc(2px / var(--stage-scale, 1)) dashed rgba(255, 245, 225, 0.85);
   border-radius: 4px;
   cursor: move;
   touch-action: none;
@@ -464,26 +484,29 @@ body,
 }
 
 .arrange-label {
+  --px: calc(1px / var(--stage-scale, 1));
   position: absolute;
-  left: 4px;
-  top: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
+  left: calc(4 * var(--px));
+  top: calc(4 * var(--px));
+  padding: calc(2 * var(--px)) calc(8 * var(--px));
+  border-radius: calc(6 * var(--px));
   background: rgba(30, 15, 8, 0.8);
   color: #fbe9d2;
-  font: 600 14px/1.4 system-ui, sans-serif;
+  font: 600 calc(13 * var(--px)) / 1.4 system-ui, sans-serif;
   pointer-events: none;
 }
 
 .arrange-handle {
+  --size: calc(24px / var(--stage-scale, 1));
   position: absolute;
-  right: -9px;
-  bottom: -9px;
-  width: 18px;
-  height: 18px;
+  right: calc(var(--size) / -2);
+  bottom: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
   border-radius: 50%;
   background: #ffd27a;
-  border: 2px solid #3a1f10;
+  border: calc(2px / var(--stage-scale, 1)) solid #3a1f10;
+  touch-action: none;
   cursor: nwse-resize;
 }
 
@@ -518,6 +541,30 @@ body,
   backdrop-filter: blur(8px);
 }
 
+/* "Move panel up": clear of the desk objects being arranged. */
+.arrange-panel-top {
+  top: calc(16px + env(safe-area-inset-top));
+  bottom: auto;
+}
+
+.arrange-panel-folded {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+  padding: 8px 10px 8px 14px;
+}
+
+.arrange-panel-folded button {
+  white-space: nowrap;
+}
+
+/* Short screens (phones held sideways): keep the panel compact and scrollable. */
+.arrange-panel {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
 .arrange-panel p {
   margin: 6px 0;
   opacity: 0.85;
@@ -547,6 +594,23 @@ body,
   border-color: #ffd27a;
   color: #2e1a10;
   font-weight: 600;
+}
+
+.arrange-sliders {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.arrange-slider {
+  display: grid;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrange-slider input {
+  width: 100%;
+  accent-color: #ffd27a;
 }
 
 .arrange-readout {

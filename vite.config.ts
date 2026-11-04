@@ -1,11 +1,15 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const SAVED_LAYOUT = fileURLToPath(new URL("./src/scene/layout.saved.json", import.meta.url));
 
-/** Dev-only endpoint behind the "Save positions" button in arrange mode. */
+/**
+ * Dev-only endpoint behind the "Save positions" button in arrange mode. Each device sends
+ * only the layout it is showing (desktop, phone sideways, phone upright), which is merged
+ * into the file, so saving on a phone never overwrites what was saved on the computer.
+ */
 function saveLayout(): Plugin {
   return {
     name: "save-layout",
@@ -21,8 +25,15 @@ function saveLayout(): Plugin {
         req.on("data", (chunk) => (body += chunk));
         req.on("end", () => {
           try {
-            JSON.parse(body); // refuse anything that isn't valid JSON
-            writeFileSync(SAVED_LAYOUT, body.trim() + "\n");
+            const update = JSON.parse(body); // refuse anything that isn't valid JSON
+            if (typeof update !== "object" || update === null || Array.isArray(update)) throw new Error();
+            let current: Record<string, unknown> = {};
+            try {
+              current = JSON.parse(readFileSync(SAVED_LAYOUT, "utf-8"));
+            } catch {
+              // Missing or broken file: start fresh.
+            }
+            writeFileSync(SAVED_LAYOUT, JSON.stringify({ ...current, ...update }, null, 2) + "\n");
             res.end("ok");
           } catch {
             res.statusCode = 400;
