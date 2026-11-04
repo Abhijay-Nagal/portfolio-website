@@ -1,5 +1,50 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { BACKGROUND_CHOICE, LAYOUTS, type Box, type Boxes, type ItemId, type LayoutId, type Placement } from "./layout";
+import {
+  BACKGROUND_CHOICE,
+  itemHeight,
+  LAYOUTS,
+  type Box,
+  type Boxes,
+  type ItemId,
+  type LayoutId,
+  type Orientation,
+  type Placement,
+} from "./layout";
+
+/** Gap kept between the arrangement and the right edge of a narrow phone, in design px. */
+const FIT_MARGIN = 16;
+
+/**
+ * On phones narrower than the arrangement, shrink the centred objects (name, bookshelf,
+ * pinboard...) together around the middle of the stage, just enough that nothing runs off
+ * the right edge. Spacing and proportions stay as arranged; left-anchored objects (mug,
+ * leaves) and the room itself are untouched.
+ */
+function fitToWidth(boxes: Boxes, width: number, extra: number, o: Orientation): Boxes {
+  const centred = (Object.entries(boxes) as [ItemId, Box][]).filter(([, b]) => b.anchor === "center" && !b.hidden);
+  if (!centred.length) return boxes;
+  const middle = width / 2; // centred objects move with the stage's middle
+  const right = Math.max(...centred.map(([, b]) => b.left + extra / 2 + b.width));
+  const limit = width - FIT_MARGIN;
+  if (right <= limit) return boxes;
+  const k = (limit - middle) / (right - middle);
+
+  const tops = centred.map(([id, b]) => [b.top, b.top + itemHeight(id, b, o)]);
+  const midY = (Math.min(...tops.map((t) => t[0])) + Math.max(...tops.map((t) => t[1]))) / 2;
+
+  const fitted: Boxes = { ...boxes };
+  for (const [id, b] of centred) {
+    const left = middle + (b.left + extra / 2 - middle) * k - extra / 2;
+    fitted[id] = {
+      ...b,
+      left,
+      top: midY + (b.top - midY) * k,
+      width: b.width * k,
+      ...(b.height !== undefined && { height: b.height * k }),
+    };
+  }
+  return fitted;
+}
 import { useStage } from "./useStageScale";
 
 type LayoutState = {
@@ -18,14 +63,15 @@ const LayoutContext = createContext<LayoutState | null>(null);
 
 /** Live object positions. Normally fixed; arrange mode (dev only) edits them in place. */
 export function LayoutProvider({ children }: { children: ReactNode }) {
-  const { layout } = useStage();
+  const { layout, width, extra, orientation } = useStage();
   const [all, setAll] = useState<Record<LayoutId, Boxes>>(LAYOUTS);
   const [backgrounds, setBackgrounds] = useState(BACKGROUND_CHOICE);
   const [arranging, setArranging] = useState(false);
 
   const value = useMemo<LayoutState>(
     () => ({
-      boxes: all[layout],
+      // While arranging, show true positions so dragging edits exactly what is saved.
+      boxes: layout === "phonePortrait" && !arranging ? fitToWidth(all[layout], width, extra, orientation) : all[layout],
       background: backgrounds[layout],
       setBackground: (file) => setBackgrounds((prev) => ({ ...prev, [layout]: file })),
       arranging,
@@ -40,7 +86,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         setBackgrounds(BACKGROUND_CHOICE);
       },
     }),
-    [all, backgrounds, arranging, layout],
+    [all, backgrounds, arranging, layout, width, extra, orientation],
   );
 
   return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>;
