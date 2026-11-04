@@ -116,6 +116,17 @@ src/audio/         sound engine, synthesized effects, sound lab
 vite.config.ts     React plugin + dev-only "save layout" endpoint
 ```
 
+## Authorship
+
+This project is written and owned by Abhijay Nagal, the sole author and contributor.
+
+- Every commit is authored by Abhijay Nagal alone: no co-author trailers and no
+  "generated with" lines.
+- No AI assistant or tool is named or credited anywhere in this repository: not in code,
+  comments, documentation, commit messages, pull requests, or the contributors list.
+- Local tool settings and notes are kept out of version control (via `.git/info/exclude`)
+  and must never be committed.
+
 ## Roadmap
 
 - [ ] Pinboard cards (Software projects, Music journey, more later) that open into sections
