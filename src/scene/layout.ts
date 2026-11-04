@@ -311,12 +311,12 @@ type Saved = Partial<
 /**
  * Stage width (design px) each wide layout was arranged at. Screens of another shape show
  * that same picture: narrower ones shrink the whole arrangement, wider ones centre it (see
- * fitToReference in LayoutContext.tsx). Arrange mode records it on every save; these are
- * estimates from the owner's arrangements until a save records the exact value.
+ * fitToReference in LayoutContext.tsx). Arrange mode records it on every save; these were
+ * recorded on the owner's laptop and phone on 2026-11-05.
  */
 const REF_WIDTH: Partial<Record<LayoutId, number>> = {
-  desktop: 1980,
-  phoneLandscape: 2430,
+  desktop: 2039,
+  phoneLandscape: 2457,
 };
 
 export const LAYOUT_REF_WIDTH = Object.fromEntries(
