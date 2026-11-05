@@ -73,7 +73,11 @@ body,
   font: inherit;
   color: inherit;
   touch-action: manipulation; /* taps respond instantly; no double-tap zoom */
-  transition: translate 0.25s ease, filter 0.25s ease;
+  /* z-index 0 paints exactly like auto (same layer, document order) but can be animated:
+     when a note fades, the object stays lifted until the fade (0.25s) has finished, so no
+     part of the note drops behind the pinboard early. */
+  z-index: 0;
+  transition: translate 0.25s ease, filter 0.25s ease, z-index 0s linear 0.3s;
 }
 
 .hotspot img {
@@ -330,6 +334,7 @@ body,
 /* While a note is showing, lift its object above everything else (e.g. the pinboard). */
 .hotspot:has(> .note-visible) {
   z-index: 50;
+  transition-delay: 0s, 0s, 0s; /* lift at once when the note appears */
 }
 
 /* Objects near the right edge: notes grow leftwards so they never run off-screen. */
