@@ -52,6 +52,8 @@
   rotate: -4deg;
   aspect-ratio: 1.65;
   display: flex;
+  flex-direction: column;
+  gap: 0.35em;
   align-items: center;
   justify-content: center;
   padding: 1.15em 0.9em 0.8em;
@@ -73,6 +75,12 @@
 .exam-note strong {
   display: block;
   color: #8b3526;
+}
+
+.exam-note-quote {
+  font-size: max(0.42em, calc(11px / var(--stage-scale, 1)));
+  line-height: 1.4;
+  color: #75482a;
 }
 
 .exam-note-pin {

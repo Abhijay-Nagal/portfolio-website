@@ -4,8 +4,8 @@ import { itemHeight, PINBOARD_FRAME, type Box } from "./layout";
 import { useStage } from "./useStageScale";
 import "./TemporaryDecor.css";
 
-// Switch off after the exams to remove the temporary books and greeting together.
-export const TEMPORARY_DECOR_ENABLED = true;
+// The temporary shelf display can be removed while keeping the pinned greeting.
+export const TEMPORARY_DECOR_ENABLED = false;
 export const EXAM_MESSAGE = "All the best for your exams Sucheta!";
 
 export function ShelfBooks() {
@@ -21,7 +21,6 @@ export function ShelfBooks() {
 /** The greeting follows the corkboard, including its independently resized phone layouts. */
 export function ExamNote({ board }: { board: Box }) {
   const stage = useStage();
-  if (!TEMPORARY_DECOR_ENABLED) return null;
   const { slice, width } = PINBOARD_FRAME[stage.orientation];
   const frame = (slice * board.width) / width;
   const height = itemHeight("pinboard", board, stage.orientation);
@@ -46,6 +45,7 @@ export function ExamNote({ board }: { board: Box }) {
       >
         <span className="exam-note-pin" aria-hidden />
         <span>All the best for your exams <strong>Sucheta!</strong></span>
+        <span className="exam-note-quote">“One calm breath, one question at a time.”</span>
       </button>
     </div>
   );
