@@ -1,0 +1,93 @@
+.shelf-books {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shelf-books img {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(2px 3px 2px rgba(35, 12, 0, 0.5));
+  transform-origin: left bottom;
+}
+
+/* These baselines follow the perspective of the shelves painted into the wide room. */
+.shelf .harry-potter-books {
+  left: 5%;
+  bottom: 47%;
+  width: 85%;
+  transform: skewY(-6deg);
+}
+
+.shelf .bhagavad-gita-book {
+  left: 28%;
+  bottom: 26%;
+  width: 44%;
+  transform: skewY(7deg);
+}
+
+/* Upright phones use the separate, straight-on wall shelf artwork. */
+.bookshelf .harry-potter-books {
+  left: 12%;
+  bottom: 65.8%;
+  width: 24%;
+}
+
+.bookshelf .bhagavad-gita-book {
+  left: 66%;
+  bottom: 65.8%;
+  width: 13%;
+}
+
+.exam-note-position {
+  position: absolute;
+  pointer-events: none;
+}
+
+.exam-note {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  translate: -50% -50%;
+  rotate: -4deg;
+  aspect-ratio: 1.65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.15em 0.9em 0.8em;
+  border: 0;
+  border-radius: 2px 3px 10px 2px;
+  background: linear-gradient(125deg, #fff1b8, #f4d788 85%, #e7c271);
+  color: #59321e;
+  box-shadow: 3px 7px 9px rgba(55, 25, 5, 0.32), inset 0 1px rgba(255, 255, 255, 0.6);
+  font-family: "Libre Caslon Text", Georgia, serif;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transform-origin: 50% 7%;
+}
+
+.exam-note strong {
+  display: block;
+  color: #8b3526;
+}
+
+.exam-note-pin {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 25%, #ffb09a 0 8%, #b53626 40%, #6f1e16 100%);
+  box-shadow: 2px 4px 3px rgba(50, 12, 0, 0.4);
+}
+
+.exam-note:focus-visible {
+  outline: 3px solid #fff6e6;
+  outline-offset: 6px;
+}

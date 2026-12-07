@@ -19,6 +19,7 @@ import { Mug } from "./Mug";
 import { SoundToggle } from "./SoundToggle";
 import { StageContext, useStage, useStageSize } from "./useStageScale";
 import { Vine, VINE_PUSH } from "./Vine";
+import { ExamNote, ShelfBooks, TEMPORARY_DECOR_ENABLED } from "./TemporaryDecor";
 
 const PRESS = {
   keyframes: [{ transform: "scale(1)" }, { transform: "scale(0.992)" }, { transform: "scale(1)" }],
@@ -107,6 +108,7 @@ function Room() {
             <PinboardArt box={boxes.pinboard} orientation={orientation} />
           </Hotspot>
         )}
+        {boxes.pinboard && <ExamNote board={boxes.pinboard} />}
         {fixed.shelf && <Shelf box={fixed.shelf} className="shelf" />}
         <Vine layer="inside" />
         <Mug />
@@ -189,7 +191,8 @@ function Shelf({ box, className, children }: { box: Box; className: string; chil
       }}
     >
       {children}
-      <Note text="Books coming soon" visible={noteVisible} />
+      <ShelfBooks />
+      <Note text={TEMPORARY_DECOR_ENABLED ? "Harry Potter and the Bhagavad Gita" : "Books coming soon"} visible={noteVisible} />
     </Hotspot>
   );
 }
