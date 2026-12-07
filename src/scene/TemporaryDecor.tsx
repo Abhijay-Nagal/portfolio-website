@@ -45,7 +45,7 @@ export function ExamNote({ board }: { board: Box }) {
       >
         <span className="exam-note-pin" aria-hidden />
         <span>All the best for your exams <strong>Sucheta!</strong></span>
-        <span className="exam-note-quote">“One calm breath, one question at a time.”</span>
+        <span className="exam-note-quote">“You’ve put in the effort. Now give yourself permission to shine.”</span>
       </button>
     </div>
   );
