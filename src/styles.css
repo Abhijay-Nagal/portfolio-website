@@ -18,6 +18,83 @@ body,
   overscroll-behavior: none; /* no pull-to-refresh or rubber-banding on phones */
 }
 
+/* ---------- Password screen ---------- */
+
+.password-screen {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at 30% 20%, #4a2d1c, var(--letterbox) 75%);
+  color: var(--note-bg);
+  font: 16px/1.5 "Libre Caslon Text", Georgia, serif;
+}
+
+.password-card {
+  width: min(100%, 380px);
+  margin: auto;
+  padding: clamp(24px, 6vw, 36px);
+  border: 1px solid #d8b990;
+  border-radius: 16px;
+  background: var(--note-bg);
+  color: var(--ink);
+  box-shadow: 0 16px 48px #10090566;
+}
+
+.password-card h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+.password-card p {
+  margin: 0 0 24px;
+}
+
+.password-card label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.password-card input,
+.password-card button {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #9c7957;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.password-card input {
+  background: #fffdf7;
+  color: var(--ink);
+}
+
+.password-card button {
+  margin-top: 20px;
+  background: #54331f;
+  color: var(--note-bg);
+  cursor: pointer;
+}
+
+.password-card button:hover {
+  background: #3b2315;
+}
+
+.password-card input:focus-visible,
+.password-card button:focus-visible {
+  outline: 3px solid #aa6633;
+  outline-offset: 3px;
+}
+
+.password-card #password-error {
+  margin: 12px 0 0;
+  color: #a12b20;
+  font-size: 14px;
+}
+
 .viewport {
   position: relative;
   width: 100vw;
